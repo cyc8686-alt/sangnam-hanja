@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>26-2 원전학 한자 주관식 퀴즈 (9~14주차)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: 1.45rem;
+      margin: 0 0 6px;
+    }
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .group-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .quiz-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 4rem;
+      font-weight: 700;
+      margin: 8px 0;
+      line-height: 1.2;
+      word-break: keep-all;
+    }
+    .question-text.meaning-mode {
+      font-size: 2rem;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 13px 16px;
+      font-size: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .feedback {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .feedback.correct {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .feedback.wrong {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .result-box {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+    .result-score {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 12px 0;
+    }
+
+    .wrong-list {
+      text-align: left;
+      margin-top: 20px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .wrong-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>26-2 원전학 한자 주관식 퀴즈</h1>
+      <p>9~14주차 시험 대비 (한자↔음·뜻 주관식)</p>
+    </header>
+
+    <div class="card">
+      <!-- 설정 영역 -->
+      <div id="setupView">
+        <div class="controls">
+          <div>
+            <div class="group-label">출제 모드</div>
+            <div class="btn-group" id="modeGroup">
+              <button class="chip active" data-mode="hanjaToMeaning">한자 → 음·뜻 쓰기</button>
+              <button class="chip" data-mode="meaningToHanja">음·뜻 → 한자 쓰기</button>
+              <button class="chip" data-mode="mixed">혼합 출제</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="group-label">주차 선택</div>
+            <div class="btn-group" id="weekGroup">
+              <button class="chip active" data-week="all">전체 (9~14주차)</button>
+              <button class="chip" data-week="9">9주차</button>
+              <button class="chip" data-week="10">10주차</button>
+              <button class="chip" data-week="11">11주차</button>
+              <button class="chip" data-week="12">12주차</button>
+              <button class="chip" data-week="13">13주차</button>
+              <button class="chip" data-week="14">14주차</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;" id="startBtn">퀴즈 시작하기</button>
+      </div>
+
+      <!-- 퀴즈 영역 -->
+      <div id="quizView" class="hidden">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="stats">
+          <span id="progressText">1 / 60</span>
+          <span>정답 <strong id="correctCount">0</strong> · 오답 <strong id="wrongCount">0</strong></span>
+        </div>
+
+        <div class="quiz-box">
+          <div class="badge" id="questionBadge">9주차 · 한자 → 음·뜻</div>
+          <div class="question-text" id="questionText">俛</div>
+          <div class="hint" id="questionHint">음과 뜻을 입력하세요 (예: 힘쓸 면)</div>
+        </div>
+
+        <div class="input-row">
+          <input type="text" id="answerInput" placeholder="정답을 입력하고 Enter" autocomplete="off" />
+          <button class="btn btn-primary" id="submitBtn">확인</button>
+        </div>
+
+        <div class="feedback" id="feedbackBox"></div>
+
+        <div class="action-row">
+          <button class="btn btn-secondary" id="backBtn">설정으로</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-success hidden" id="overrideBtn">정답 인정</button>
+            <button class="btn btn-primary hidden" id="nextBtn">다음 문제 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 결과 영역 -->
+      <div id="resultView" class="result-box">
+        <h2>학습 완료!</h2>
+        <div class="result-score" id="finalScore">0 / 0</div>
+        <p id="finalComment" style="color:var(--muted); margin-bottom:20px;"></p>
+
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="retryAllBtn">처음부터 다시 풀기</button>
+          <button class="btn btn-secondary hidden" id="retryWrongBtn">오답만 다시 풀기</button>
+          <button class="btn btn-secondary" id="homeBtn">설정으로</button>
+        </div>
+
+        <div class="wrong-list hidden" id="wrongListWrap">
+          <h3>오답 정리</h3>
+          <div id="wrongList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // PDF 26-2 원전학 한자(9-14주차) 정리 데이터
+    // 일부 PDF 추출 누락/오타 한자는 원전학 표준 한자 기준으로 보정됨
+    const hanjaData = [
+      // 9주차
+      { week: 9, hanja: '惑', meaning: '의혹할', sound: '혹', note: 'PDF 표기: 의혹할 만 (혹/만 확인)' },
+      { week: 9, hanja: '俛', meaning: '힘쓸', sound: '면' },
+      { week: 9, hanja: '冒', meaning: '눈가릴', sound: '모' },
+      { week: 9, hanja: '眩', meaning: '어지러울', sound: '현' },
+      { week: 9, hanja: '漿', meaning: '습', sound: '장', note: '미음/즙 장' },
+      { week: 9, hanja: '狹', meaning: '좁을', sound: '협' },
+      { week: 9, hanja: '冤', meaning: '원통할', sound: '원' },
+      { week: 9, hanja: '怠', meaning: '게으를', sound: '태' },
+      { week: 9, hanja: '瞀', meaning: '어두울', sound: '무' },
+      { week: 9, hanja: '饑', meaning: '배고플', sound: '기' },
+
+      // 10주차
+      { week: 10, hanja: '彰', meaning: '드러날', sound: '창' },
+      { week: 10, hanja: '攘', meaning: '물리칠', sound: '양' },
+      { week: 10, hanja: '拒', meaning: '막을', sound: '거' },
+      { week: 10, hanja: '津', meaning: '부을', sound: '진', note: 'PDF 글자 누락(확인 권장)' },
+      { week: 10, hanja: '炭', meaning: '숯', sound: '탄' },
+      { week: 10, hanja: '避', meaning: '빨', sound: '벽', note: 'PDF 표기: 빨 벽 (辟/避 확인)' },
+      { week: 10, hanja: '僂', meaning: '곱사등이', sound: '루' },
+      { week: 10, hanja: '痿', meaning: '저리다', sound: '위' },
+      { week: 10, hanja: '喉', meaning: '목구멍', sound: '후' },
+      { week: 10, hanja: '薄', meaning: '엷을', sound: '박' },
+
+      // 11주차
+      { week: 11, hanja: '攣', meaning: '쪼그라들', sound: '연', note: 'PDF 글자 누락(확인 권장)' },
+      { week: 11, hanja: '痤', meaning: '부스럼', sound: '좌' },
+      { week: 11, hanja: '渾', meaning: '흐릴', sound: '혼' },
+      { week: 11, hanja: '諸', meaning: '모두', sound: '제' },
+      { week: 11, hanja: '瘻', meaning: '부스럼', sound: '루' },
+      { week: 11, hanja: '鼓', meaning: '북', sound: '고' },
+      { week: 11, hanja: '皆', meaning: '모두', sound: '개' },
+      { week: 11, hanja: '瘛', meaning: '경풍', sound: '계' },
+      { week: 11, hanja: '隔', meaning: '사이뜰', sound: '격' },
+      { week: 11, hanja: '痱', meaning: '땀띠', sound: '비', note: 'PDF 글자 누락(확인 권장)' },
+
+      // 12주차
+      { week: 12, hanja: '憎', meaning: '미울', sound: '증' },
+      { week: 12, hanja: '肓', meaning: '명치끝', sound: '황', note: 'PDF 오인식(盲→肓 보정)' },
+      { week: 12, hanja: '系', meaning: '맬', sound: '계' },
+      { week: 12, hanja: '喘', meaning: '헐떡일', sound: '천' },
+      { week: 12, hanja: '捕', meaning: '잡을', sound: '포' },
+      { week: 12, hanja: '掉', meaning: '흔들', sound: '도' },
+      { week: 12, hanja: '控', meaning: '당길', sound: '공' },
+      { week: 12, hanja: '郄', meaning: '틈', sound: '극' },
+      { week: 12, hanja: '契', meaning: '미칠', sound: '계', note: 'PDF 글자 누락(확인 권장)' },
+      { week: 12, hanja: '胸', meaning: '가슴', sound: '흉' },
+
+      // 13주차
+      { week: 13, hanja: '膈', meaning: '가슴', sound: '격' },
+      { week: 13, hanja: '抑', meaning: '누를', sound: '억' },
+      { week: 13, hanja: '盲', meaning: '맹인', sound: '맹' },
+      { week: 13, hanja: '頹', meaning: '무너질', sound: '퇴' },
+      { week: 13, hanja: '糜', meaning: '죽', sound: '미' },
+      { week: 13, hanja: '痠', meaning: '시큰거릴', sound: '연', note: 'PDF 오인식(痛→痠 확인)' },
+      { week: 13, hanja: '賁', meaning: '클', sound: '분' },
+      { week: 13, hanja: '貫', meaning: '꿸', sound: '관' },
+      { week: 13, hanja: '睾', meaning: '불알', sound: '고' },
+      { week: 13, hanja: '約', meaning: '맺을', sound: '약' },
+
+      // 14주차
+      { week: 14, hanja: '腠', meaning: '살결', sound: '주' },
+      { week: 14, hanja: '廩', meaning: '곳집', sound: '름' },
+      { week: 14, hanja: '遡', meaning: '맞이할', sound: '소', note: 'PDF 글자 누락(확인 권장)' },
+      { week: 14, hanja: '陷', meaning: '빠질', sound: '함' },
+      { week: 14, hanja: '弛', meaning: '늦출', sound: '이' },
+      { week: 14, hanja: '注', meaning: '부을', sound: '주' },
+      { week: 14, hanja: '傳', meaning: '전할', sound: '전' },
+      { week: 14, hanja: '舍', meaning: '집', sound: '사' },
+      { week: 14, hanja: '早', meaning: '이를', sound: '조' },
+      { week: 14, hanja: '腫', meaning: '종기', sound: '종' }
+    ];
+
+    // 상태 변수
+    let selectedMode = 'hanjaToMeaning';
+    let selectedWeek = 'all';
+    let quizList = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let wrongItems = [];
+    let answered = false;
+
+    // DOM 요소
+    const setupView = document.getElementById('setupView');
+    const quizView = document.getElementById('quizView');
+    const resultView = document.getElementById('resultView');
+
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const correctCountEl = document.getElementById('correctCount');
+    const wrongCountEl = document.getElementById('wrongCount');
+
+    const questionBadge = document.getElementById('questionBadge');
+    const questionText = document.getElementById('questionText');
+    const questionHint = document.getElementById('questionHint');
+    const answerInput = document.getElementById('answerInput');
+    const feedbackBox = document.getElementById('feedbackBox');
+
+    const submitBtn = document.getElementById('submitBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const overrideBtn = document.getElementById('overrideBtn');
+
+    // 모드 / 주차 칩 이벤트
+    document.querySelectorAll('#modeGroup .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeGroup .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMode = btn.dataset.mode;
+      });
+    });
+
+    document.querySelectorAll('#weekGroup .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#weekGroup .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedWeek = btn.dataset.week;
+      });
+    });
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz(sourceItems = null) {
+      const base = sourceItems || hanjaData.filter(item =>
+        selectedWeek === 'all' ? true : item.week === Number(selectedWeek)
+      );
+
+      quizList = shuffle(base).map(item => ({
+        ...item,
+        qType: selectedMode === 'mixed'
+          ? (Math.random() < 0.5 ? 'hanjaToMeaning' : 'meaningToHanja')
+          : selectedMode
+      }));
+
+      currentIndex = 0;
+      correctCount = 0;
+      wrongItems = [];
+
+      setupView.classList.add('hidden');
+      resultView.style.display = 'none';
+      quizView.classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = quizList[currentIndex];
+      const total = quizList.length;
+
+      progressFill.style.width = `${(currentIndex / total) * 100}%`;
+      progressText.textContent = `${currentIndex + 1} / ${total}`;
+      correctCountEl.textContent = correctCount;
+      wrongCountEl.textContent = wrongItems.length;
+
+      feedbackBox.className = 'feedback';
+      feedbackBox.textContent = '';
+      answerInput.value = '';
+      answerInput.disabled = false;
+      submitBtn.classList.remove('hidden');
+      nextBtn.classList.add('hidden');
+      overrideBtn.classList.add('hidden');
+
+      if (item.qType === 'hanjaToMeaning') {
+        questionBadge.textContent = `${item.week}주차 · 한자 → 음·뜻`;
+        questionText.textContent = item.hanja;
+        questionText.classList.remove('meaning-mode');
+        questionHint.textContent = '음과 뜻을 입력하세요 (예: 힘쓸 면 또는 면 힘쓸)';
+      } else {
+        questionBadge.textContent = `${item.week}주차 · 음·뜻 → 한자`;
+        questionText.textContent = `${item.meaning} ${item.sound}`;
+        questionText.classList.add('meaning-mode');
+        questionHint.textContent = '해당하는 한자 1자를 입력하세요';
+      }
+
+      answerInput.focus();
+    }
+
+    function normalize(str) {
+      return str.replace(/\s+/g, '').trim();
+    }
+
+    function checkAnswer() {
+      if (answered) return;
+      const raw = answerInput.value.trim();
+      if (!raw) {
+        answerInput.focus();
+        return;
+      }
+
+      answered = true;
+      answerInput.disabled = true;
+      submitBtn.classList.add('hidden');
+      nextBtn.classList.remove('hidden');
+
+      const item = quizList[currentIndex];
+      const userNorm = normalize(raw);
+      let isCorrect = false;
+
+      if (item.qType === 'hanjaToMeaning') {
+        const expected1 = normalize(`${item.meaning}${item.sound}`);
+        const expected2 = normalize(`${item.sound}${item.meaning}`);
+        if (userNorm === expected1 || userNorm === expected2) {
+          isCorrect = true;
+        }
+      } else {
+        if (userNorm === normalize(item.hanja)) {
+          isCorrect = true;
+        }
+      }
+
+      const fullAnswer = `${item.hanja} (${item.meaning} ${item.sound})`;
+      const noteHtml = item.note ? `<br><small style="opacity:0.8;">※ ${item.note}</small>` : '';
+
+      if (isCorrect) {
+        correctCount++;
+        feedbackBox.className = 'feedback correct';
+        feedbackBox.innerHTML = `<strong>정답입니다!</strong> — ${fullAnswer}${noteHtml}`;
+      } else {
+        wrongItems.push(item);
+        feedbackBox.className = 'feedback wrong';
+        feedbackBox.innerHTML = `<strong>오답입니다.</strong><br>입력: ${raw} / 정답: <strong>${fullAnswer}</strong>${noteHtml}`;
+        overrideBtn.classList.remove('hidden');
+      }
+
+      correctCountEl.textContent = correctCount;
+      wrongCountEl.textContent = wrongItems.length;
+      nextBtn.focus();
+    }
+
+    function overrideCorrect() {
+      const item = quizList[currentIndex];
+      const idx = wrongItems.indexOf(item);
+      if (idx !== -1) wrongItems.splice(idx, 1);
+      correctCount++;
+      overrideBtn.classList.add('hidden');
+      feedbackBox.className = 'feedback correct';
+      feedbackBox.innerHTML = `<strong>정답으로 인정되었습니다!</strong> — ${item.hanja} (${item.meaning} ${item.sound})`;
+      correctCountEl.textContent = correctCount;
+      wrongCountEl.textContent = wrongItems.length;
+    }
+
+    function nextQuestion() {
+      if (currentIndex + 1 < quizList.length) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quizView.classList.add('hidden');
+      resultView.style.display = 'block';
+      const total = quizList.length;
+      document.getElementById('finalScore').textContent = `${correctCount} / ${total}`;
+
+      const pct = Math.round((correctCount / total) * 100);
+      let msg = '수고하셨습니다!';
+      if (pct === 100) msg = '완벽합니다! 시험 만점 가시죠!';
+      else if (pct >= 80) msg = '훌륭한 점수입니다. 오답만 한 번 더 체크하세요.';
+      else msg = '오답 노트를 활용해 한 번 더 복습해 보세요.';
+      document.getElementById('finalComment').textContent = `정답률 ${pct}% · ${msg}`;
+
+      const retryWrongBtn = document.getElementById('retryWrongBtn');
+      const wrongListWrap = document.getElementById('wrongListWrap');
+      const wrongListEl = document.getElementById('wrongList');
+
+      if (wrongItems.length > 0) {
+        retryWrongBtn.classList.remove('hidden');
+        wrongListWrap.classList.remove('hidden');
+        wrongListEl.innerHTML = wrongItems.map(item => `
+          <div class="wrong-item">
+            <span><strong>${item.hanja}</strong> (${item.week}주차)</span>
+            <span>${item.meaning} ${item.sound}</span>
+          </div>
+        `).join('');
+      } else {
+        retryWrongBtn.classList.add('hidden');
+        wrongListWrap.classList.add('hidden');
+      }
+    }
+
+    // 버튼 이벤트 바인딩
+    document.getElementById('startBtn').addEventListener('click', () => startQuiz());
+    submitBtn.addEventListener('click', checkAnswer);
+    overrideBtn.addEventListener('click', overrideCorrect);
+    nextBtn.addEventListener('click', nextQuestion);
+
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkAnswer();
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      quizView.classList.add('hidden');
+      setupView.classList.remove('hidden');
+    });
+
+    document.getElementById('homeBtn').addEventListener('click', () => {
+      resultView.style.display = 'none';
+      setupView.classList.remove('hidden');
+    });
+
+    document.getElementById('retryAllBtn').addEventListener('click', () => startQuiz());
+    document.getElementById('retryWrongBtn').addEventListener('click', () => startQuiz([...wrongItems]));
+  </script>
+</body>
+</html>
